@@ -1,0 +1,224 @@
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.ArrayList;
+
+public class ExpenseManager {
+
+    private ArrayList<Expense> expenses = new ArrayList<>();
+
+// Add expense with duplicate ID validation
+public void addExpense(Expense expense) {
+
+    if (searchExpense(expense.getId()) != null) {
+        System.out.println("Error: Expense ID already exists!");
+        return;
+    }
+
+    if (expense.getAmount() <= 0) {
+        System.out.println("Error: Amount must be greater than zero!");
+        return;
+    }
+
+    expenses.add(expense);
+
+    System.out.println("Expense added successfully!");
+}
+    // 2. View expenses
+    public void viewExpenses() {
+
+        if (expenses.isEmpty()) {
+            System.out.println("No expenses found.");
+            return;
+        }
+
+        for (Expense expense : expenses) {
+            System.out.println("--------------------");
+            System.out.println("ID: " + expense.getId());
+            System.out.println("Amount: " + expense.getAmount());
+            System.out.println("Category: " + expense.getCategory());
+            System.out.println("Description: " + expense.getDescription());
+            System.out.println("Date: " + expense.getDate());
+        }
+    }
+
+    // 3. Search expense
+    public Expense searchExpense(int id) {
+
+        for (Expense expense : expenses) {
+            if (expense.getId() == id) {
+                return expense;
+            }
+        }
+
+        return null;
+    }
+
+    // 4. Update expense
+    public boolean updateExpense(int id, double amount,
+                                 String category, String description,
+                                 String date) {
+
+        Expense expense = searchExpense(id);
+
+        if (expense != null) {
+            expense.setAmount(amount);
+            expense.setCategory(category);
+            expense.setDescription(description);
+            expense.setDate(date);
+
+            System.out.println("Expense updated successfully!");
+            return true;
+        }
+
+        System.out.println("Expense not found!");
+        return false;
+    }
+
+    // 5. Delete expense
+    public boolean deleteExpense(int id) {
+
+        Expense expense = searchExpense(id);
+
+        if (expense != null) {
+            expenses.remove(expense);
+            System.out.println("Expense deleted successfully!");
+            return true;
+        }
+
+        System.out.println("Expense not found!");
+        return false;
+    }
+    // Calculate total expenses
+public double calculateTotal() {
+
+    double total = 0;
+
+    for (Expense expense : expenses) {
+        total += expense.getAmount();
+    }
+
+    return total;
+}
+// Display category-wise summary
+public void categorySummary() {
+
+    if (expenses.isEmpty()) {
+        System.out.println("No expenses found.");
+        return;
+    }
+
+    ArrayList<String> categories = new ArrayList<>();
+
+    for (Expense expense : expenses) {
+
+        String category = expense.getCategory();
+
+        if (!categories.contains(category)) {
+            categories.add(category);
+        }
+    }
+
+    for (String category : categories) {
+
+        double categoryTotal = 0;
+
+        for (Expense expense : expenses) {
+
+            if (expense.getCategory().equalsIgnoreCase(category)) {
+                categoryTotal += expense.getAmount();
+            }
+        }
+
+        System.out.println(category + ": ₹" + categoryTotal);
+    }
+}
+// Calculate monthly expenses
+public double monthlySummary(String month) {
+
+    double total = 0;
+
+    for (Expense expense : expenses) {
+
+        String date = expense.getDate();
+
+        // Check whether the date belongs to the selected month
+        if (date.startsWith(month)) {
+            total += expense.getAmount();
+        }
+    }
+
+    return total;
+}
+// Save expenses to file
+public void saveExpenses() {
+
+    try (FileWriter writer = new FileWriter("expenses.txt")) {
+
+        for (Expense expense : expenses) {
+
+            writer.write(
+                expense.getId() + "," +
+                expense.getAmount() + "," +
+                expense.getCategory() + "," +
+                expense.getDescription() + "," +
+                expense.getDate() + "\n"
+            );
+        }
+
+        System.out.println("Expenses saved successfully!");
+
+    } catch (IOException e) {
+
+        System.out.println("Error saving expenses: " + e.getMessage());
+    }
+}
+// Load expenses from file
+public void loadExpenses() {
+
+    File file = new File("expenses.txt");
+
+    if (!file.exists()) {
+        System.out.println("No previous expense records found.");
+        return;
+    }
+
+    expenses.clear();
+
+    try (BufferedReader reader =
+             new BufferedReader(new FileReader(file))) {
+
+        String line;
+
+        while ((line = reader.readLine()) != null) {
+
+            String[] data = line.split(",", 5);
+
+            if (data.length == 5) {
+
+                int id = Integer.parseInt(data[0]);
+                double amount = Double.parseDouble(data[1]);
+
+                Expense expense = new Expense(
+                    id,
+                    amount,
+                    data[2],
+                    data[3],
+                    data[4]
+                );
+
+                expenses.add(expense);
+            }
+        }
+
+        System.out.println("Expenses loaded successfully!");
+
+    } catch (IOException | NumberFormatException e) {
+
+        System.out.println("Error loading expenses: " + e.getMessage());
+    }
+}
+
+} // End of ExpenseManager class
