@@ -1,6 +1,4 @@
 
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 public class Main {
@@ -17,175 +15,368 @@ public class Main {
 
         while (true) {
 
-            System.out.println("\n===== PERSONAL EXPENSE TRACKER =====");
-            System.out.println("1. Add Expense");
-            System.out.println("2. View All Expenses");
-            System.out.println("3. Search Expense");
-            System.out.println("4. Update Expense");
-            System.out.println("5. Delete Expense");
-            System.out.println("6. Total Expenses");
-            System.out.println("7. Category-wise Summary");
-            System.out.println("8. Monthly Summary");
-            System.out.println("9. Save Expenses");
-            System.out.println("0. Exit");
+            System.out.println("\n==========================================");
+System.out.println("       PERSONAL EXPENSE TRACKER");
+System.out.println("==========================================");
+System.out.println("  1. Add New Expense");
+System.out.println("  2. View All Expenses");
+System.out.println("  3. Search Expense");
+System.out.println("  4. Update Expense");
+System.out.println("  5. Delete Expense");
+System.out.println("  6. Total Expenses");
+System.out.println("  7. Category-wise Summary");
+System.out.println("  8. Monthly Summary");
+System.out.println("  9. Save Expenses");
+System.out.println("  0. Exit");
+System.out.println("==========================================");
 
-            System.out.print("Enter your choice: ");
-            try {
-             choice = Integer.parseInt(sc.nextLine());
+System.out.print("Enter your choice: ");
 
-                } catch (NumberFormatException e) {
-                    System.out.println("Please enter a number from 0 to 9!");
-                  continue;
-}
-            switch (choice) {
+try {
+    choice = Integer.parseInt(sc.nextLine());
 
-                case 1:
-        
+    if (choice < 0 || choice > 9) {
+        System.out.println("Invalid choice! Please enter a number from 0 to 9.");
+        continue;
+    }
 
-                    double amount;
+} catch (NumberFormatException e) {
+    System.out.println("Invalid input! Please enter a number.");
+    continue;
+}            
 
-while (true) {
+switch (choice) {
 
-    System.out.print("Enter Amount: ");
+case 1:
+    // Add Expense
+    double amount;
 
-    try {
-        amount = Double.parseDouble(sc.nextLine());
+    while (true) {
+        System.out.print("Enter Amount: ");
 
-        if (amount > 0) {
+        try {
+            amount = Double.parseDouble(sc.nextLine());
+
+            if (!Double.isFinite(amount) || amount <= 0) {
+                System.out.println("Amount must be a valid number greater than zero!");
+                continue;
+            }
+            break;
+
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid amount! Enter a valid number.");
+        }
+    }
+
+    String category;
+
+    while (true) {
+        System.out.print("Enter Category: ");
+        category = sc.nextLine().trim();
+
+        if (category.isEmpty()) {
+            System.out.println("Category cannot be empty!");
+        } else {
+            break;
+        }
+    }
+
+    String description;
+
+    while (true) {
+        System.out.print("Enter Description: ");
+        description = sc.nextLine().trim();
+
+        if (description.isEmpty()) {
+            System.out.println("Description cannot be empty!");
+        } else {
+            break;
+        }
+    }
+
+    String date;
+
+    while (true) {
+        System.out.print("Enter Date (YYYY-MM-DD): ");
+        date = sc.nextLine();
+
+        try {
+            java.time.LocalDate.parse(date);
+            break;
+        } catch (java.time.format.DateTimeParseException e) {
+            System.out.println("Invalid date! Use YYYY-MM-DD.");
+        }
+    }
+
+    manager.addExpense(amount, category, description, date);
+    manager.saveExpenses();
+    break;
+    case 2:
+        // View All Expenses
+        manager.viewExpenses();
+        break;
+
+    case 3:
+        // Search Expense
+        System.out.print("Enter Expense ID: ");
+        int searchId;
+
+        try {
+            searchId = Integer.parseInt(sc.nextLine());
+
+            if (searchId <= 0) {
+                System.out.println("Expense ID must be positive.");
+                break;
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid input! Enter a valid expense ID.");
             break;
         }
 
-        System.out.println("Amount must be greater than zero!");
+        Expense result = manager.searchExpense(searchId);
 
-    } catch (NumberFormatException e) {
-        System.out.println("Please enter a valid amount!");
-    }
-}
+        if (result != null) {
+            System.out.println("\nExpense found!");
 
-                    System.out.print("Enter Category: ");
-                    String category = sc.nextLine();
+            System.out.println("==============================================================");
+            System.out.printf("%-5s %-10s %-15s %-20s %-12s%n",
+                    "ID", "Amount", "Category", "Description", "Date");
+            System.out.println("==============================================================");
 
-                    System.out.print("Enter Description: ");
-                    String description = sc.nextLine();
+            System.out.printf("%-5d %-10.2f %-15s %-20s %-12s%n",
+                    result.getId(), result.getAmount(),
+                    result.getCategory(), result.getDescription(),
+                    result.getDate());
 
-                    String date;
-
-while (true) {
-
-    System.out.print("Enter Date (YYYY-MM-DD): ");
-
-    date = sc.nextLine();
-
-    try {
-        LocalDate.parse(date);
+            System.out.println("==============================================================");
+        } else {
+            System.out.println("Expense not found!");
+        }
         break;
 
-    } catch (DateTimeParseException e) {
-        System.out.println("Invalid date! Use YYYY-MM-DD format.");
+case 4:
+    // Update Expense
+    System.out.print("Enter Expense ID: ");
+    int updateId;
+
+    try {
+        updateId = Integer.parseInt(sc.nextLine());
+
+        if (updateId <= 0) {
+            System.out.println("Expense ID must be positive.");
+            break;
+        }
+    } catch (NumberFormatException e) {
+        System.out.println("Invalid input! Enter a valid expense ID.");
+        break;
     }
-}
-manager.addExpense(amount, category, description, date);
-manager.saveExpenses();
-break;
-                case 2:
-                    // View Expenses
-                    manager.viewExpenses();
-                    break;
 
-                case 3:
-                    // Search Expense
-                    System.out.print("Enter Expense ID: ");
-                    int searchId = Integer.parseInt(sc.nextLine());
+    if (manager.searchExpense(updateId) == null) {
+        System.out.println("Expense not found!");
+        break;
+    }
 
-                    Expense result = manager.searchExpense(searchId);
+    double newAmount;
 
-                    if (result != null) {
-                        System.out.println("Expense found!");
-                        System.out.println("ID: " + result.getId());
-                        System.out.println("Amount: " + result.getAmount());
-                        System.out.println("Category: " + result.getCategory());
-                        System.out.println("Description: " + result.getDescription());
-                        System.out.println("Date: " + result.getDate());
-                    } else {
-                        System.out.println("Expense not found!");
-                    }
-                    break;
+    while (true) {
+        System.out.print("Enter New Amount: ");
 
-                case 4:
-                    // Update Expense
-                    System.out.print("Enter Expense ID: ");
-                    int updateId = Integer.parseInt(sc.nextLine());
+        try {
+            newAmount = Double.parseDouble(sc.nextLine());
 
-                    System.out.print("Enter New Amount: ");
-                    double newAmount = Double.parseDouble(sc.nextLine());
-
-                    System.out.print("Enter New Category: ");
-                    String newCategory = sc.nextLine();
-
-                    System.out.print("Enter New Description: ");
-                    String newDescription = sc.nextLine();
-
-                    System.out.print("Enter New Date (YYYY-MM-DD): ");
-                    String newDate = sc.nextLine();
-
-                    if (manager.updateExpense(
-                        updateId, newAmount, newCategory,
-                        newDescription, newDate
-                    )) {
-                        manager.saveExpenses();
-                    }
-                    break;
-
-                case 5:
-                    // Delete Expense
-                    System.out.print("Enter Expense ID: ");
-                    int deleteId = Integer.parseInt(sc.nextLine());
-
-                    if (manager.deleteExpense(deleteId)) {
-                        manager.saveExpenses();
-                    }
-                    break;
-
-                case 6:
-                    // Total Expenses
-                    System.out.println(
-                        "Total Expenses: Rs. " + manager.calculateTotal()
-                    );
-                    break;
-
-                case 7:
-                    // Category Summary
-                    System.out.println("\n--- Category Summary ---");
-                    manager.categorySummary();
-                    break;
-
-                case 8:
-                    // Monthly Summary
-                    System.out.print("Enter Month (YYYY-MM): ");
-                    String month = sc.nextLine();
-
-                    double monthlyTotal = manager.monthlySummary(month);
-
-                    System.out.println(
-                        "Monthly Total: Rs. " + monthlyTotal
-                    );
-                    break;
-
-                case 9:
-                    // Save Expenses
-                    manager.saveExpenses();
-                    break;
-
-                case 0:
-                    // Exit
-                    manager.saveExpenses();
-                    System.out.println("Thank you for using Personal Expense Tracker!");
-                    sc.close();
-                    return;
-
-                default:
-                    System.out.println("Invalid choice! Please try again.");
+            if (!Double.isFinite(newAmount) || newAmount <= 0) {
+                System.out.println("Amount must be a valid number greater than zero!");
+                continue;
             }
+            break;
+
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid amount! Enter a valid number.");
+        }
+    }
+
+    String newCategory;
+
+    while (true) {
+        System.out.print("Enter New Category: ");
+        newCategory = sc.nextLine().trim();
+
+        if (newCategory.isEmpty()) {
+            System.out.println("Category cannot be empty!");
+        } else {
+            break;
+        }
+    }
+
+    String newDescription;
+
+    while (true) {
+        System.out.print("Enter New Description: ");
+        newDescription = sc.nextLine().trim();
+
+        if (newDescription.isEmpty()) {
+            System.out.println("Description cannot be empty!");
+        } else {
+            break;
+        }
+    }
+
+    String newDate;
+
+    while (true) {
+        System.out.print("Enter New Date (YYYY-MM-DD): ");
+        newDate = sc.nextLine();
+
+        try {
+            java.time.LocalDate.parse(newDate);
+            break;
+        } catch (java.time.format.DateTimeParseException e) {
+            System.out.println("Invalid date! Use YYYY-MM-DD.");
+        }
+    }
+
+    if (manager.updateExpense(
+            updateId, newAmount, newCategory,
+            newDescription, newDate)) {
+
+        manager.saveExpenses();
+
+        Expense updatedExpense = manager.searchExpense(updateId);
+
+        if (updatedExpense != null) {
+            System.out.println("\nUpdated Expense Details:");
+
+            System.out.println("==============================================================");
+            System.out.printf("%-5s %-10s %-15s %-20s %-12s%n",
+                    "ID", "Amount", "Category", "Description", "Date");
+            System.out.println("==============================================================");
+
+            System.out.printf("%-5d %-10.2f %-15s %-20s %-12s%n",
+                    updatedExpense.getId(),
+                    updatedExpense.getAmount(),
+                    updatedExpense.getCategory(),
+                    updatedExpense.getDescription(),
+                    updatedExpense.getDate());
+
+            System.out.println("==============================================================");
+        }
+    }
+    break;
+case 5:
+    // Delete Expense
+    System.out.print("Enter Expense ID: ");
+    int deleteId;
+
+    try {
+        String input = sc.nextLine().trim();
+
+        if (input.isEmpty()) {
+            System.out.println("Expense ID cannot be empty.");
+            break;
+        }
+
+        deleteId = Integer.parseInt(input);
+
+        if (deleteId <= 0) {
+            System.out.println("Expense ID must be positive.");
+            break;
+        }
+
+    } catch (NumberFormatException e) {
+        System.out.println("Invalid input! Enter a valid expense ID.");
+        break;
+    }
+
+    Expense expenseToDelete = manager.searchExpense(deleteId);
+
+    if (expenseToDelete == null) {
+        System.out.println("Expense not found!");
+        break;
+    }
+
+    System.out.println("\nExpense to be deleted:");
+
+    System.out.println("==============================================================");
+    System.out.printf("%-5s %-10s %-15s %-20s %-12s%n",
+            "ID", "Amount", "Category", "Description", "Date");
+    System.out.println("==============================================================");
+
+    System.out.printf("%-5d %-10.2f %-15s %-20s %-12s%n",
+            expenseToDelete.getId(),
+            expenseToDelete.getAmount(),
+            expenseToDelete.getCategory(),
+            expenseToDelete.getDescription(),
+            expenseToDelete.getDate());
+
+    System.out.println("==============================================================");
+
+    System.out.print("Are you sure you want to delete this expense? (yes/no): ");
+    String confirmation = sc.nextLine().trim();
+
+    if (confirmation.equalsIgnoreCase("yes")) {
+
+        if (manager.deleteExpense(deleteId)) {
+            manager.saveExpenses();
+            System.out.println("Expense deleted successfully!");
+        }
+
+    } else if (confirmation.equalsIgnoreCase("no")) {
+        System.out.println("Deletion cancelled.");
+    } else {
+        System.out.println("Invalid confirmation! Deletion cancelled.");
+    }
+
+    break;
+
+    case 6:
+        // Total Expenses
+        System.out.printf("Total Expenses: Rs. %.2f%n",
+                manager.calculateTotal());
+        break;
+
+    case 7:
+        // Category Summary
+        System.out.println("\n--- Category Summary ---");
+        manager.categorySummary();
+        break;
+
+case 8:
+    // Monthly Summary
+    System.out.print("Enter Month (YYYY-MM): ");
+    String month = sc.nextLine().trim();
+
+    if (month.isEmpty()) {
+        System.out.println("Month cannot be empty.");
+        break;
+    }
+
+    try {
+        java.time.YearMonth.parse(month);
+
+        double monthlyTotal = manager.monthlySummary(month);
+
+        System.out.printf("Monthly Total: Rs. %.2f%n", monthlyTotal);
+
+    } catch (java.time.format.DateTimeParseException e) {
+        System.out.println("Invalid month! Use YYYY-MM (e.g., 2026-12).");
+    }
+    break;
+
+    case 9:
+        // Save Expenses
+        manager.saveExpenses();
+        break;
+
+    case 0:
+        // Exit
+        manager.saveExpenses();
+        System.out.println("Thank you for using Personal Expense Tracker!");
+        sc.close();
+        return;
+
+    default:
+        System.out.println("Invalid choice! Please try again.");
+}
         }
     }
 }

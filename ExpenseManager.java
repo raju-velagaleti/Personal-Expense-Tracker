@@ -32,24 +32,31 @@ public void addExpense(double amount, String category,
     nextId++;
 }
     // 2. View expenses
-    public void viewExpenses() {
+public void viewExpenses() {
 
-        if (expenses.isEmpty()) {
-            System.out.println("No expenses found.");
-            return;
-        }
-
-        for (Expense expense : expenses) {
-            System.out.println("--------------------");
-            System.out.println("ID: " + expense.getId());
-            System.out.println("Amount: " + expense.getAmount());
-            System.out.println("Category: " + expense.getCategory());
-            System.out.println("Description: " + expense.getDescription());
-            System.out.println("Date: " + expense.getDate());
-        }
+    if (expenses.isEmpty()) {
+        System.out.println("No expenses found.");
+        return;
     }
 
-    // 3. Search expense
+    System.out.println("\n==============================================================");
+    System.out.printf("%-5s %-10s %-15s %-20s %-12s%n",
+            "ID", "Amount", "Category", "Description", "Date");
+
+    System.out.println("==============================================================");
+
+    for (Expense expense : expenses) {
+
+        System.out.printf("%-5d %-10.2f %-15s %-20s %-12s%n",
+                expense.getId(),
+                expense.getAmount(),
+                expense.getCategory(),
+                expense.getDescription(),
+                expense.getDate());
+    }
+
+    System.out.println("==============================================================");
+}    // 3. Search expense
     public Expense searchExpense(int id) {
 
         for (Expense expense : expenses) {
@@ -161,6 +168,11 @@ public double monthlySummary(String month) {
 public void saveExpenses() {
 
     try (FileWriter writer = new FileWriter("expenses.txt")) {
+
+        if (expenses.isEmpty()) {
+            System.out.println("No expenses available to save.");
+            return;
+        }
 
         for (Expense expense : expenses) {
 
