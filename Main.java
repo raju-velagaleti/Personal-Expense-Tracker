@@ -30,19 +30,17 @@ public class Main {
             System.out.println("0. Exit");
 
             System.out.print("Enter your choice: ");
-try {
-    choice = Integer.parseInt(sc.nextLine());
+            try {
+             choice = Integer.parseInt(sc.nextLine());
 
-} catch (NumberFormatException e) {
-    System.out.println("Please enter a number from 0 to 9!");
-    continue;
+                } catch (NumberFormatException e) {
+                    System.out.println("Please enter a number from 0 to 9!");
+                  continue;
 }
             switch (choice) {
 
                 case 1:
-                    // Add Expense
-                    System.out.print("Enter ID: ");
-                    int id = Integer.parseInt(sc.nextLine());
+        
 
                     double amount;
 
@@ -86,14 +84,9 @@ while (true) {
         System.out.println("Invalid date! Use YYYY-MM-DD format.");
     }
 }
-                    Expense expense = new Expense(
-                        id, amount, category, description, date
-                    );
-
-                    manager.addExpense(expense);
-                    manager.saveExpenses();
-                    break;
-
+manager.addExpense(amount, category, description, date);
+manager.saveExpenses();
+break;
                 case 2:
                     // View Expenses
                     manager.viewExpenses();

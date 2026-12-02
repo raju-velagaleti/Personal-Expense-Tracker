@@ -8,23 +8,28 @@ import java.util.ArrayList;
 public class ExpenseManager {
 
     private ArrayList<Expense> expenses = new ArrayList<>();
+    private int nextId = 1;
+
 
 // Add expense with duplicate ID validation
-public void addExpense(Expense expense) {
+public void addExpense(double amount, String category,
+                       String description, String date) {
 
-    if (searchExpense(expense.getId()) != null) {
-        System.out.println("Error: Expense ID already exists!");
-        return;
-    }
-
-    if (expense.getAmount() <= 0) {
+    if (amount <= 0) {
         System.out.println("Error: Amount must be greater than zero!");
         return;
     }
 
+    Expense expense = new Expense(
+        nextId, amount, category, description, date
+    );
+
     expenses.add(expense);
 
     System.out.println("Expense added successfully!");
+    System.out.println("Generated Expense ID: " + nextId);
+
+    nextId++;
 }
     // 2. View expenses
     public void viewExpenses() {
@@ -210,6 +215,9 @@ public void loadExpenses() {
                 );
 
                 expenses.add(expense);
+                if (id >= nextId) {
+    nextId = id + 1;
+}
             }
         }
 
