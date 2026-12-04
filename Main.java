@@ -27,6 +27,7 @@ System.out.println("  6. Total Expenses");
 System.out.println("  7. Category-wise Summary");
 System.out.println("  8. Monthly Summary");
 System.out.println("  9. Save Expenses");
+System.out.println(" 10. Export Expenses to CSV");
 System.out.println("  0. Exit");
 System.out.println("==========================================");
 
@@ -35,8 +36,8 @@ System.out.print("Enter your choice: ");
 try {
     choice = Integer.parseInt(sc.nextLine());
 
-    if (choice < 0 || choice > 9) {
-        System.out.println("Invalid choice! Please enter a number from 0 to 9.");
+    if (choice < 0 || choice > 10) {
+        System.out.println("Invalid choice! Please enter a number from 0 to 10.");
         continue;
     }
 
@@ -366,6 +367,10 @@ case 8:
         // Save Expenses
         manager.saveExpenses();
         break;
+        case 10:
+    // Export Expenses to CSV
+    manager.exportToCSV();
+    break;
 
     case 0:
         // Exit

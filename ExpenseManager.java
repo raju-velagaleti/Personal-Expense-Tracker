@@ -192,6 +192,37 @@ public void saveExpenses() {
         System.out.println("Error saving expenses: " + e.getMessage());
     }
 }
+private String escapeCSV(String value) {
+
+    if (value == null) {
+        return "";
+    }
+
+    value = value.replace("\"", "\"\"");
+
+    return "\"" + value + "\"";
+}
+public void exportToCSV() {
+    try (FileWriter writer = new FileWriter("expenses_export.csv")) {
+
+        writer.write("ID,Amount,Category,Description,Date\n");
+
+        for (Expense expense : expenses) {
+            writer.write(
+                expense.getId() + "," +
+                expense.getAmount() + "," +
+                escapeCSV(expense.getCategory()) + "," +
+                escapeCSV(expense.getDescription()) + "," +
+                expense.getDate() + "\n"
+            );
+        }
+
+        System.out.println("Expenses exported to CSV successfully!");
+
+    } catch (IOException e) {
+        System.out.println("Error exporting expenses: " + e.getMessage());
+    }
+}
 // Load expenses from file
 public void loadExpenses() {
 
