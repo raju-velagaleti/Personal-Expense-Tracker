@@ -4,6 +4,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 
 public class ExpenseManager {
 
@@ -271,5 +272,76 @@ public void loadExpenses() {
         System.out.println("Error loading expenses: " + e.getMessage());
     }
 }
+public void sortExpensesByAmount() {
+    if (expenses.isEmpty()) {
+        System.out.println("No expenses available to sort.");
+        return;
+    }
 
+    expenses.sort(Comparator.comparingDouble(Expense::getAmount));
+
+    System.out.println("\nExpenses sorted by amount (Low to High):");
+    viewExpenses();
+}
+public void sortExpensesByDate() {
+
+    if (expenses.isEmpty()) {
+        System.out.println("No expenses available to sort.");
+        return;
+    }
+
+    expenses.sort(
+        Comparator.comparing(Expense::getDate)
+    );
+
+    System.out.println("\nExpenses sorted by date (Oldest to Newest):");
+
+    viewExpenses();
+}
+public void displayDashboard() {
+
+    if (expenses.isEmpty()) {
+        System.out.println("No expenses available for dashboard.");
+        return;
+    }
+
+    double total = 0;
+    double highest = expenses.get(0).getAmount();
+    double lowest = expenses.get(0).getAmount();
+
+    ArrayList<String> categories = new ArrayList<>();
+
+    for (Expense expense : expenses) {
+
+        double amount = expense.getAmount();
+
+        total += amount;
+
+        if (amount > highest) {
+            highest = amount;
+        }
+
+        if (amount < lowest) {
+            lowest = amount;
+        }
+
+        String category = expense.getCategory();
+
+        if (!categories.contains(category.toLowerCase())) {
+            categories.add(category.toLowerCase());
+        }
+    }
+
+    System.out.println("\n======================================");
+    System.out.println("          EXPENSE DASHBOARD");
+    System.out.println("======================================");
+
+    System.out.println("Total Expenses     : " + expenses.size());
+    System.out.printf("Total Amount Spent : Rs. %.2f%n", total);
+System.out.printf("Highest Expense    : Rs. %.2f%n", highest);
+System.out.printf("Lowest Expense     : Rs. %.2f%n", lowest);
+    System.out.println("Total Categories   : " + categories.size());
+
+    System.out.println("======================================");
+}
 } // End of ExpenseManager class

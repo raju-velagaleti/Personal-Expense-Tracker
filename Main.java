@@ -28,6 +28,10 @@ System.out.println("  7. Category-wise Summary");
 System.out.println("  8. Monthly Summary");
 System.out.println("  9. Save Expenses");
 System.out.println(" 10. Export Expenses to CSV");
+System.out.println(" 11. Sort Expenses by Amount");
+System.out.println("12. Sort Expenses by Date");
+System.out.println("13. View Expense Dashboard");
+
 System.out.println("  0. Exit");
 System.out.println("==========================================");
 
@@ -36,8 +40,8 @@ System.out.print("Enter your choice: ");
 try {
     choice = Integer.parseInt(sc.nextLine());
 
-    if (choice < 0 || choice > 10) {
-        System.out.println("Invalid choice! Please enter a number from 0 to 10.");
+    if (choice < 0 || choice > 13) {
+        System.out.println("Invalid choice! Please enter a number from 0 to 13.");
         continue;
     }
 
@@ -370,6 +374,16 @@ case 8:
         case 10:
     // Export Expenses to CSV
     manager.exportToCSV();
+    break;
+    case 11:
+    manager.sortExpensesByAmount();
+    break;
+
+case 12:
+    manager.sortExpensesByDate();
+    break;
+    case 13:
+    manager.displayDashboard();
     break;
 
     case 0:
